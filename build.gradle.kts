@@ -20,8 +20,8 @@ java {
     }
 }
 
-val errorProneVersion = "2.50.0"
-val errorProneSupportVersion = "0.30.0"
+val errorProneVersion = "2.53.0"
+val errorProneSupportVersion = "0.31.0"
 val nullAwayVersion = "0.14.4"
 
 configurations.all {
@@ -104,6 +104,7 @@ tasks.withType<JavaCompile>().configureEach {
             "RequireExplicitNullMarking",
             "AddNullMarkedToClass",
             "LexicographicalPermitsListing",
+            "MissingJavadoc", // Names carry the meaning here; doc comments are for what they cannot say
             "ImmutableMemberCollection", // Don't want to pull in Guava at the moment
             "CollectorMutability", // ditto: it pushes Guava's toImmutableSet; plain toSet is fine
             *(if (isTest) arrayOf("IdentifierName", "CatchingUnchecked", "NonFinalStaticField") else emptyArray()),
