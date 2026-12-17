@@ -178,8 +178,8 @@ final class DefaultPolicyEngineTest {
     return new DefaultPolicyEngine(conditions);
   }
 
-  /// Returns an evaluation context for a user in ORG_A, evaluating a
-  /// resource in ORG_A, with the given identity and resource policies.
+  /// Returns an evaluation context for a user in ORG_A, evaluating a resource in ORG_A, with the
+  /// given identity and resource policies.
   private static EvaluationContext internal(
       ResourceRef resource,
       Action action,
@@ -194,8 +194,8 @@ final class DefaultPolicyEngineTest {
         resourcePolicies);
   }
 
-  /// Returns an evaluation context for a user in ORG_A, evaluating a
-  /// resource in ORG_B, with the given identity and resource policies.
+  /// Returns an evaluation context for a user in ORG_A, evaluating a resource in ORG_B, with the
+  /// given identity and resource policies.
   private static EvaluationContext crossOrg(
       ResourceRef resource,
       Action action,

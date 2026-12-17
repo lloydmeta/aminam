@@ -166,23 +166,21 @@ final class AuthenticationServiceTest {
     PasswordHasher hasher = mock();
     when(hasher.hash(any())).thenAnswer(inv -> new PasswordHash("hashed:" + inv.getArgument(0)));
     when(hasher.verify(any(), any()))
-        .thenAnswer(
-            inv -> {
-              String plaintext = inv.getArgument(0);
-              PasswordHash hash = inv.getArgument(1);
-              return hash.value().equals("hashed:" + plaintext);
-            });
+        .thenAnswer(inv -> {
+          String plaintext = inv.getArgument(0);
+          PasswordHash hash = inv.getArgument(1);
+          return hash.value().equals("hashed:" + plaintext);
+        });
     return hasher;
   }
 
   private static TokenService fakeTokenService() {
     TokenService tokenService = mock();
     when(tokenService.issue(any()))
-        .thenAnswer(
-            inv -> {
-              AuthenticatedUser principal = inv.getArgument(0);
-              return new AccessToken("token:" + principal.getName());
-            });
+        .thenAnswer(inv -> {
+          AuthenticatedUser principal = inv.getArgument(0);
+          return new AccessToken("token:" + principal.getName());
+        });
     return tokenService;
   }
 

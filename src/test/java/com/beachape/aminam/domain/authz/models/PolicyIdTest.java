@@ -74,9 +74,8 @@ final class PolicyIdTest {
   void fromRawReportsEveryUnparseableId() {
     assertThatExceptionOfType(MalformedPolicyIdException.class)
         .isThrownBy(() -> PolicyId.fromRaw(List.of("bad-one", "system:admin", "bad-two")))
-        .satisfies(
-            e -> {
-              assertThat(e.getMessage()).contains("bad-one").contains("bad-two");
-            });
+        .satisfies(e -> {
+          assertThat(e.getMessage()).contains("bad-one").contains("bad-two");
+        });
   }
 }
