@@ -191,7 +191,7 @@ final class CelConditionEvaluatorTest {
   // --- conditions that cannot be evaluated at all ---
 
   @Test
-  void anUnusableConditionIsInvalidWhateverTheRequest() {
+  void aConditionThatDoesNotCompileOrPlanIsInvalid() {
     for (var condition :
         List.of(
             "resource.name ==",

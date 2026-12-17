@@ -12,6 +12,7 @@ import dev.cel.runtime.CelRuntime;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.HashMap;
 import java.util.Map;
+import org.jboss.logging.Logger;
 
 /// Evaluates a statement's CEL condition against the gathered context. The `principal` and
 /// `resource` maps are built only from server-resolved facts, so a request can never influence a
@@ -20,6 +21,8 @@ import java.util.Map;
 /// longer compiles or plans is INVALID, which the engine fails closed by effect.
 @ApplicationScoped
 class CelConditionEvaluator implements ConditionEvaluator {
+
+  private static final Logger LOG = Logger.getLogger(CelConditionEvaluator.class);
 
   private final CelCompiler compiler = CelPolicyEnvironment.compiler();
   private final CelRuntime runtime = CelPolicyEnvironment.runtime();
@@ -30,6 +33,9 @@ class CelConditionEvaluator implements ConditionEvaluator {
     try {
       program = runtime.createProgram(compiler.compile(condition).getAst());
     } catch (CelValidationException | CelEvaluationException e) {
+      LOG.warnv(
+          "invalid stored condition met while checking {0}; its statement fails closed",
+          ctx.resource());
       return ConditionOutcome.INVALID;
     }
     try {

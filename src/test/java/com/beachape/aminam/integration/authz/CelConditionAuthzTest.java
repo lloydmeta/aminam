@@ -1,5 +1,10 @@
 package com.beachape.aminam.integration.authz;
 
+import static com.beachape.aminam.domain.authz.models.ResourcePattern.wildcard;
+import static com.beachape.aminam.domain.authz.models.ResourceType.DATABASE;
+import static com.beachape.aminam.domain.authz.models.Verb.UPDATE;
+import static java.util.UUID.randomUUID;
+
 import com.beachape.aminam.app.routes.v1.policies.models.PolicyAction;
 import com.beachape.aminam.app.routes.v1.policies.models.PolicyEffect;
 import com.beachape.aminam.app.routes.v1.policies.models.PolicyResourcePattern;
@@ -7,15 +12,27 @@ import com.beachape.aminam.app.routes.v1.policies.models.PolicyResourceType;
 import com.beachape.aminam.app.routes.v1.policies.models.PolicyStatement;
 import com.beachape.aminam.app.routes.v1.policies.models.PolicyVerb;
 import com.beachape.aminam.domain.authc.models.AccessToken;
+import com.beachape.aminam.domain.authz.models.Action;
+import com.beachape.aminam.domain.authz.models.Effect;
+import com.beachape.aminam.domain.authz.models.Policy;
+import com.beachape.aminam.domain.authz.models.PolicyDocument;
 import com.beachape.aminam.domain.authz.models.PolicyId;
+import com.beachape.aminam.domain.authz.models.PolicyId.CustomPolicyId;
+import com.beachape.aminam.domain.authz.models.Statement;
+import com.beachape.aminam.domain.authz.repositories.PolicyRepository;
 import com.beachape.aminam.domain.authz.services.SystemPolicies;
 import com.beachape.aminam.integration.utils.TestHelpers;
 import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
+import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
 final class CelConditionAuthzTest {
+
+  @Inject PolicyRepository policies;
 
   @Test
   void aNamePrefixConditionGatesTheGrant() {
@@ -62,6 +79,36 @@ final class CelConditionAuthzTest {
     var member = memberWith(org, policyId);
 
     TestHelpers.editDatabaseAs(member, db, "edited-" + db.value()).statusCode(403);
+  }
+
+  @Test
+  void aStoredDenyWhoseConditionIsNoLongerValidStillDenies() {
+    // Written through the repository: the API rejects this condition, but a policy stored before
+    // conditions were planned can still carry it.
+    var org = TestHelpers.managedOrg();
+    var deny =
+        policies.create(
+            new Policy(
+                new CustomPolicyId(randomUUID()),
+                org.id(),
+                "protect-secrets",
+                new PolicyDocument(
+                    List.of(
+                        new Statement(
+                            Effect.DENY,
+                            Set.of(),
+                            Set.of(new Action(DATABASE, UPDATE)),
+                            Set.of(wildcard(DATABASE)),
+                            "resource.name.startsWith('secret-')"
+                                + " || resource.name.matches('^(?!public-).*$')"))),
+                Instant.EPOCH));
+    var db = TestHelpers.createDatabaseIn(org, "secret-ledger");
+    var admin = TestHelpers.createNewUserAsMemberIn(org, List.of(SystemPolicies.ADMIN));
+    var deniedAdmin =
+        TestHelpers.createNewUserAsMemberIn(org, List.of(SystemPolicies.ADMIN, deny.id()));
+
+    TestHelpers.editDatabaseAs(deniedAdmin, db, "secret-edited").statusCode(403);
+    TestHelpers.editDatabaseAs(admin, db, "secret-edited").statusCode(200);
   }
 
   private static AccessToken memberWith(TestHelpers.OrgSession org, PolicyId policyId) {

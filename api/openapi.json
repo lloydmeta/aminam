@@ -403,7 +403,7 @@
           },
           "condition" : {
             "type" : "string",
-            "description" : "Optional boolean CEL expression over the server-resolved `principal` and `resource` objects; the statement matches only when it is true. Deterministic builtins only (no time functions). Currently populated attributes: principal.id, principal.active_org, principal.membership_id, resource.type, resource.id, resource.org_id, resource.name, resource.created_by (plus any resource attributes a fact source contributes). An attribute that is absent for the request (an org-less session, a create, a non-database resource, or an unknown key) makes the condition false.",
+            "description" : "Optional boolean CEL expression over the server-resolved `principal` and `resource` objects; the statement matches only when it is true, except that a stored DENY whose condition is no longer valid always matches. Deterministic builtins only (no time functions). Currently populated attributes: principal.id, principal.active_org, principal.membership_id, resource.type, resource.id, resource.org_id, resource.name, resource.created_by (plus any resource attributes a fact source contributes). An attribute that is absent for the request (an org-less session, a create, a non-database resource, or an unknown key) makes the condition false.",
             "maxLength" : 2048
           }
         }
