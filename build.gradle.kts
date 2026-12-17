@@ -21,7 +21,7 @@ java {
 }
 
 val errorProneVersion = "2.50.0"
-val errorProneSupportVersion = "0.30.0"
+val errorProneSupportVersion = "0.31.0"
 val nullAwayVersion = "0.14.4"
 
 configurations.all {
