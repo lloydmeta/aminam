@@ -12,10 +12,10 @@ import com.beachape.aminam.domain.authz.models.PolicyDocument;
 import com.beachape.aminam.domain.authz.models.ResourcePattern;
 import com.beachape.aminam.domain.authz.models.Statement;
 import com.beachape.aminam.domain.orgs.models.MembershipId;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 final class PolicyDocumentJsonMapperTest {
 
@@ -32,7 +32,7 @@ final class PolicyDocumentJsonMapperTest {
   }
 
   @Test
-  void serialisesBareTypesAndRoundTripsThroughJackson() throws Exception {
+  void serialisesBareTypesAndRoundTripsThroughJackson() {
     var membership = new MembershipId(randomUUID());
     var dbId = randomUUID();
     var document =
