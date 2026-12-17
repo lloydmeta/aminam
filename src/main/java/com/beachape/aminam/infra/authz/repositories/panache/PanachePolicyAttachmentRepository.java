@@ -15,7 +15,7 @@ public class PanachePolicyAttachmentRepository
   /// throws on a constraint violation (which would mark the surrounding transaction rollback-only).
   public void upsert(UUID id, String attachedToType, UUID attachedToId, String policyId) {
     getEntityManager()
-        .createNativeQuery(
+        .createNativeStatement(
             "INSERT INTO policy_attachments (id, attached_to_type, attached_to_id, policy_id) "
                 + "VALUES (?1, ?2, ?3, ?4) "
                 + "ON CONFLICT (attached_to_type, attached_to_id, policy_id) DO NOTHING")
@@ -23,7 +23,7 @@ public class PanachePolicyAttachmentRepository
         .setParameter(2, attachedToType)
         .setParameter(3, attachedToId)
         .setParameter(4, policyId)
-        .executeUpdate();
+        .execute();
   }
 
   public List<PolicyAttachmentEntity> findByPointIds(String attachedToType, Collection<UUID> ids) {
