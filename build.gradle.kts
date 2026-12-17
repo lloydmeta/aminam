@@ -2,9 +2,9 @@ import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
     java
-    id("io.quarkus") version "3.40.1.1" // Inlined for Dependabot version management
+    id("io.quarkus") version "4.0.1" // Inlined for Dependabot version management
     id("com.diffplug.spotless") version "8.10.2"
-    id("net.ltgt.errorprone") version "5.1.1"
+    id("net.ltgt.errorprone") version "5.2.0"
 }
 
 repositories {
@@ -29,12 +29,12 @@ configurations.all {
         // dev.cel 0.13.1's protobuf gencode targets protobuf-java 4.33.5; the Quarkus BOM forces the
         // older 4.33.2, which trips protobuf's gencode/runtime version check. The newer runtime is
         // backwards compatible with the BOM's gencode, so force it.
-        force("com.google.protobuf:protobuf-java:4.36.2")
+        force("com.google.protobuf:protobuf-java:4.37.0")
     }
 }
 
 dependencies {
-    implementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:3.40.1.1")) // Inlined for Dependabot version management
+    implementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:3.40.1.2")) // Inlined for Dependabot version management
     implementation("io.quarkus:quarkus-rest")
     implementation("io.quarkus:quarkus-rest-jackson")
     implementation("io.quarkus:quarkus-arc")
