@@ -274,10 +274,9 @@ final class AuthorisationServiceTest {
   void unregisteredResourceTypeThrows() {
     var orgOnly = newService(orgSource);
 
-    assertThatThrownBy(
-            () ->
-                orgOnly.check(
-                    user(ORG_X), new Action(ResourceType.MEMBERSHIP, Verb.DELETE), MEMBERSHIP_REF))
+    assertThatThrownBy(() ->
+            orgOnly.check(
+                user(ORG_X), new Action(ResourceType.MEMBERSHIP, Verb.DELETE), MEMBERSHIP_REF))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("MEMBERSHIP");
   }
@@ -313,13 +312,12 @@ final class AuthorisationServiceTest {
     when(engine.decide(any())).thenReturn(new Deny("read"), new Allow("update"));
 
     assertThatExceptionOfType(NotFoundException.class)
-        .isThrownBy(
-            () ->
-                service
-                    .guard(user(ORG_X))
-                    .visible(DB_REF, NotFoundException.Type.DATABASE)
-                    .permit(DB_REF, Verb.UPDATE)
-                    .check())
+        .isThrownBy(() ->
+            service
+                .guard(user(ORG_X))
+                .visible(DB_REF, NotFoundException.Type.DATABASE)
+                .permit(DB_REF, Verb.UPDATE)
+                .check())
         .satisfies(e -> assertThat(e.type()).isEqualTo(NotFoundException.Type.DATABASE));
   }
 
@@ -329,13 +327,12 @@ final class AuthorisationServiceTest {
     when(engine.decide(any())).thenReturn(new Allow("read"), new Deny("update"));
 
     assertThatExceptionOfType(NotAuthorisedException.class)
-        .isThrownBy(
-            () ->
-                service
-                    .guard(user(ORG_X))
-                    .visible(DB_REF, NotFoundException.Type.DATABASE)
-                    .permit(DB_REF, Verb.UPDATE)
-                    .check());
+        .isThrownBy(() ->
+            service
+                .guard(user(ORG_X))
+                .visible(DB_REF, NotFoundException.Type.DATABASE)
+                .permit(DB_REF, Verb.UPDATE)
+                .check());
   }
 
   @Test
@@ -346,13 +343,12 @@ final class AuthorisationServiceTest {
     when(engine.decide(any())).thenReturn(new Deny("read"), new Deny("update"));
 
     assertThatExceptionOfType(NotFoundException.class)
-        .isThrownBy(
-            () ->
-                service
-                    .guard(user(ORG_X))
-                    .visible(DB_REF, NotFoundException.Type.DATABASE)
-                    .permit(DB_REF, Verb.UPDATE)
-                    .check())
+        .isThrownBy(() ->
+            service
+                .guard(user(ORG_X))
+                .visible(DB_REF, NotFoundException.Type.DATABASE)
+                .permit(DB_REF, Verb.UPDATE)
+                .check())
         .satisfies(e -> assertThat(e.type()).isEqualTo(NotFoundException.Type.DATABASE));
   }
 
@@ -364,12 +360,11 @@ final class AuthorisationServiceTest {
     // A single-visibility guard needs no explicit type: the no-arg fetch takes the sole
     // visibility's.
     assertThatExceptionOfType(NotFoundException.class)
-        .isThrownBy(
-            () ->
-                service
-                    .guard(user(ORG_X))
-                    .visible(DB_REF, NotFoundException.Type.DATABASE)
-                    .fetch(() -> null))
+        .isThrownBy(() ->
+            service
+                .guard(user(ORG_X))
+                .visible(DB_REF, NotFoundException.Type.DATABASE)
+                .fetch(() -> null))
         .satisfies(e -> assertThat(e.type()).isEqualTo(NotFoundException.Type.DATABASE));
   }
 
@@ -382,13 +377,12 @@ final class AuthorisationServiceTest {
     // DATABASE is the last-declared visibility, but the explicit type wins: a revert to a
     // getLast()-style guess would surface DATABASE and fail here.
     assertThatExceptionOfType(NotFoundException.class)
-        .isThrownBy(
-            () ->
-                service
-                    .guard(user(ORG_X))
-                    .visible(ORG_REF, NotFoundException.Type.ORGANISATION)
-                    .visible(DB_REF, NotFoundException.Type.DATABASE)
-                    .fetch(NotFoundException.Type.ORGANISATION, () -> null))
+        .isThrownBy(() ->
+            service
+                .guard(user(ORG_X))
+                .visible(ORG_REF, NotFoundException.Type.ORGANISATION)
+                .visible(DB_REF, NotFoundException.Type.DATABASE)
+                .fetch(NotFoundException.Type.ORGANISATION, () -> null))
         .satisfies(e -> assertThat(e.type()).isEqualTo(NotFoundException.Type.ORGANISATION));
   }
 
@@ -419,13 +413,12 @@ final class AuthorisationServiceTest {
     when(engine.decide(any())).thenReturn(new Deny("org"), new Allow("db"));
 
     assertThatExceptionOfType(NotFoundException.class)
-        .isThrownBy(
-            () ->
-                service
-                    .guard(user(ORG_X))
-                    .visible(ORG_REF, NotFoundException.Type.ORGANISATION)
-                    .visible(DB_REF, NotFoundException.Type.DATABASE)
-                    .check())
+        .isThrownBy(() ->
+            service
+                .guard(user(ORG_X))
+                .visible(ORG_REF, NotFoundException.Type.ORGANISATION)
+                .visible(DB_REF, NotFoundException.Type.DATABASE)
+                .check())
         .satisfies(e -> assertThat(e.type()).isEqualTo(NotFoundException.Type.ORGANISATION));
   }
 
@@ -437,14 +430,13 @@ final class AuthorisationServiceTest {
         .thenReturn(new Allow("read"), new Allow("attach"), new Deny("detach"));
 
     assertThatExceptionOfType(NotAuthorisedException.class)
-        .isThrownBy(
-            () ->
-                service
-                    .guard(user(ORG_X))
-                    .visible(DB_REF, NotFoundException.Type.DATABASE)
-                    .permit(DB_REF, Verb.ATTACH)
-                    .permit(DB_REF, Verb.DETACH)
-                    .check());
+        .isThrownBy(() ->
+            service
+                .guard(user(ORG_X))
+                .visible(DB_REF, NotFoundException.Type.DATABASE)
+                .permit(DB_REF, Verb.ATTACH)
+                .permit(DB_REF, Verb.DETACH)
+                .check());
   }
 
   @Test
@@ -454,13 +446,12 @@ final class AuthorisationServiceTest {
     when(databaseSource.resolve(DB)).thenReturn(null);
 
     assertThatExceptionOfType(NotFoundException.class)
-        .isThrownBy(
-            () ->
-                service
-                    .guard(user(ORG_X))
-                    .visible(DB_REF, NotFoundException.Type.DATABASE)
-                    .permit(DB_REF, Verb.UPDATE)
-                    .check())
+        .isThrownBy(() ->
+            service
+                .guard(user(ORG_X))
+                .visible(DB_REF, NotFoundException.Type.DATABASE)
+                .permit(DB_REF, Verb.UPDATE)
+                .check())
         .satisfies(e -> assertThat(e.type()).isEqualTo(NotFoundException.Type.DATABASE));
     verifyNoInteractions(engine);
   }

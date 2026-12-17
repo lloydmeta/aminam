@@ -155,8 +155,8 @@ public class DatabaseService {
     databases.delete(database);
   }
 
-  /// The resource policies on a database. Read-first: an unreadable database is 404.
-  /// (Its share list is never leaked.)
+  /// The resource policies on a database. Read-first: an unreadable database is 404. (Its share
+  /// list is never leaked.)
   public List<PolicyId> listPolicies(AuthenticatedUser actor, DatabaseId id)
       throws NotFoundException {
     var ref = new ResourceRef.Existing(DATABASE, id.value());

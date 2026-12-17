@@ -31,14 +31,13 @@ public class JwtIdentityProvider implements IdentityProvider<JwtAuthenticationRe
   @Override
   public Uni<SecurityIdentity> authenticate(
       JwtAuthenticationRequest request, AuthenticationRequestContext context) {
-    return context.runBlocking(
-        () -> {
-          try {
-            var principal = tokens.authenticate(request.token());
-            return QuarkusSecurityIdentity.builder().setPrincipal(principal).build();
-          } catch (InvalidTokenException | ExpiredTokenException | RevokedTokenException e) {
-            throw new AuthenticationFailedException(e.getMessage(), e);
-          }
-        });
+    return context.runBlocking(() -> {
+      try {
+        var principal = tokens.authenticate(request.token());
+        return QuarkusSecurityIdentity.builder().setPrincipal(principal).build();
+      } catch (InvalidTokenException | ExpiredTokenException | RevokedTokenException e) {
+        throw new AuthenticationFailedException(e.getMessage(), e);
+      }
+    });
   }
 }

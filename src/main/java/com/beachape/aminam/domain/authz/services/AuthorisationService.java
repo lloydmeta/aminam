@@ -40,8 +40,8 @@ import org.jspecify.annotations.Nullable;
 /// ResourceFactSource ports) and the active membership's identity policies, then hands a frozen
 /// context to the pure PolicyEngine.
 ///
-/// The active-membership lookup (identityPoliciesFor) stays here, not behind a fact source: it
-/// is the session's identity anchor (which membership am I), not a per-type resource fact.
+/// The active-membership lookup (identityPoliciesFor) stays here, not behind a fact source: it is
+/// the session's identity anchor (which membership am I), not a per-type resource fact.
 @ApplicationScoped
 public class AuthorisationService {
 
@@ -155,9 +155,9 @@ public class AuthorisationService {
     return policiesAt(new AttachmentPoint(AttachmentType.MEMBERSHIP, active.id().value()));
   }
 
-  /// Gathers the resource policies attached to the target. Principal-agnostic: it loads
-  /// every *resource* policy, and the *engine* uses the requester's active membership
-  /// via each statement's `memberships` set to decide applicability.
+  /// Gathers the resource policies attached to the target. Principal-agnostic: it loads every
+  /// *resource* policy, and the *engine* uses the requester's active membership via each
+  /// statement's `memberships` set to decide applicability.
   private List<PolicyDocument> resourcePoliciesFor(ResourceRef resource) {
     if (resource instanceof ResourceRef.Existing existing
         && existing.type() == ResourceType.DATABASE) {
@@ -195,12 +195,11 @@ public class AuthorisationService {
     };
   }
 
-  /// The guard is a small type-state builder. `visible(...)` declares 404-gated
-  /// resources (a denied READ is a 404 of the given type); `permit(...)` declares
-  /// 403-gated actions; a terminal (`check()`/`fetch(...)`) runs them. The stages
-  /// track how many visibilities are declared so the null-mapping stays honest: with
-  /// one visibility the no-arg `fetch` takes its 404 from that sole visibility; a
-  /// second visibility leaves that stage, so a multi-visibility fetch must name its
+  /// The guard is a small type-state builder. `visible(...)` declares 404-gated resources (a denied
+  /// READ is a 404 of the given type); `permit(...)` declares 403-gated actions; a terminal
+  /// (`check()`/`fetch(...)`) runs them. The stages track how many visibilities are declared so the
+  /// null-mapping stays honest: with one visibility the no-arg `fetch` takes its 404 from that sole
+  /// visibility; a second visibility leaves that stage, so a multi-visibility fetch must name its
   /// 404 type explicitly (the compiler enforces it).
   public sealed interface Start permits Builder {
     SingleRead visible(ResourceRef ref, NotFoundException.Type notFoundAs);

@@ -10,7 +10,7 @@ public record Membership(MembershipId id, UserId userId, OrgId orgId, Instant cr
     return new UserMembership(id, orgId);
   }
 
-  /// The (membership, org) pair without the user id, meant to be used when
-  /// the user data is already present
+  /// The (membership, org) pair without the user id, meant to be used when the user data is already
+  /// present
   public record UserMembership(MembershipId id, OrgId orgId) {}
 }

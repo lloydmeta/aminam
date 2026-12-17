@@ -119,11 +119,10 @@ final class PolicyAuthzServiceTest {
 
     assertThatExceptionOfType(InvalidPoliciesException.class)
         .isThrownBy(() -> service.applyPolicies(ACTOR, POINT, List.of(SystemPolicies.ADMIN, bad)))
-        .satisfies(
-            ex ->
-                assertThat(ex.failures())
-                    .extracting(f -> f.policyId().asText())
-                    .containsExactly("system:superadmin"));
+        .satisfies(ex ->
+            assertThat(ex.failures())
+                .extracting(f -> f.policyId().asText())
+                .containsExactly("system:superadmin"));
     verifyNoInteractions(attachments);
   }
 
@@ -134,11 +133,10 @@ final class PolicyAuthzServiceTest {
 
     assertThatExceptionOfType(InvalidPoliciesException.class)
         .isThrownBy(() -> service.applyPolicies(ACTOR, POINT, List.of(foreign)))
-        .satisfies(
-            ex ->
-                assertThat(ex.failures())
-                    .extracting(f -> f.policyId().asText())
-                    .containsExactly(foreign.asText()));
+        .satisfies(ex ->
+            assertThat(ex.failures())
+                .extracting(f -> f.policyId().asText())
+                .containsExactly(foreign.asText()));
     verify(attachments, never()).attach(any());
     verify(attachments, never()).detach(any());
   }
