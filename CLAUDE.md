@@ -84,9 +84,10 @@ ALLOW, i.e. bilateral consent).  A matched DENY on either side wins regardless o
 is DENY.
 
 **Fails closed at every hop**, deliberately: unresolvable policy id is skipped and grants nothing;
-missing resource yields `Deny("resource not found")` rather than an exception; a CEL error evaluates
-to false; an org-less session has a null active org, so it classifies as `CROSS_ORG` and can never
-match a resource policy.  Preserve this when touching the engine.
+missing resource yields `Deny("resource not found")` rather than an exception; a CEL condition that
+errors while being evaluated does not hold; a stored condition that is no longer valid grants nothing
+in an ALLOW but still applies in a DENY; an org-less session has a null active org, so it classifies
+as `CROSS_ORG` and can never match a resource policy.  Preserve this when touching the engine.
 
 ### Fact sources
 
@@ -110,7 +111,7 @@ is just attaching a `system:*` policy to a membership.
 
 Compiled twice against the same `infra/authz/services/CelPolicyEnvironment`: at author time by
 `CelPolicyValidator` (reports all failures at once via `InvalidPolicyException`) and at check time by
-`CelConditionEvaluator` (any exception becomes false).  The activation is built only from
+`CelConditionEvaluator` (returns a `ConditionOutcome`).  The activation is built only from
 server-resolved facts, so a request cannot forge an attribute.  `principal` and `resource` are open
 `map(string, string)` roots, so a fact source can add keys with no schema change.  No time functions
 are declared, keeping conditions deterministic.  The attribute vocabulary is centralised in

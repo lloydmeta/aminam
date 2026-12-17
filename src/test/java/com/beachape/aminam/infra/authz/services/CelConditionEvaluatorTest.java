@@ -197,6 +197,7 @@ final class CelConditionEvaluatorTest {
             "resource.name ==",
             "resource.name",
             "resource.name.matches('[')",
+            "resource.name.matches('a{1000}b{1000}')",
             "resource.name.startsWith('x') || resource.name.matches('^(?!public-).*$')")) {
       assertThat(evaluator.evaluate(condition, db("x")))
           .as(condition)
@@ -208,6 +209,14 @@ final class CelConditionEvaluatorTest {
   void aMissingAttributeDoesNotHoldRatherThanBeingInvalid() {
     assertThat(evaluator.evaluate("resource.absent == 'x'", db("x")))
         .isEqualTo(ConditionOutcome.DOES_NOT_HOLD);
+  }
+
+  @Test
+  void aTooLargeRegexBuiltDuringEvaluationDoesNotHold() {
+    // Each would match this name if it were allowed to run.
+    for (var pattern : List.of("'x|a{1000}b{' + '1000}'", "'x|((a{1000}){1000}){' + '1000}'")) {
+      assertThat(holds("resource.name.matches(" + pattern + ")", db("x"))).as(pattern).isFalse();
+    }
   }
 
   private boolean holds(String condition, EvaluationContext ctx) {

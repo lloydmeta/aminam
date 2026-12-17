@@ -51,6 +51,11 @@ dependencies {
     implementation("com.password4j:password4j:1.8.4")
     implementation("dev.cel:cel:0.15.0")
     implementation("org.jspecify:jspecify:1.0.1")
+    constraints {
+        implementation("com.google.re2j:re2j:1.9") {
+            because("dev.cel 0.15.0 asks for 1.8, whose compiler can exhaust the heap or never return")
+        }
+    }
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.quarkus:quarkus-junit-mockito")
     testImplementation("io.rest-assured:rest-assured")

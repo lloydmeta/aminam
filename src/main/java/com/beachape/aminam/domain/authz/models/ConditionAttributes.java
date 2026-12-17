@@ -23,6 +23,7 @@ public final class ConditionAttributes {
       "Optional boolean CEL expression over the server-resolved `principal` and `resource` objects;"
           + " the statement matches only when it is true, except that a stored DENY whose condition"
           + " is no longer valid matches as if it had none. Deterministic builtins only (no time functions)."
+          + " A regular expression given to matches() is limited in size."
           + " Currently populated attributes: "
           + PRINCIPAL
           + "."
