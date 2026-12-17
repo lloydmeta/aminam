@@ -7,6 +7,7 @@ import static java.util.UUID.randomUUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.beachape.aminam.domain.authz.models.Action;
 import com.beachape.aminam.domain.authz.models.Effect;
@@ -14,6 +15,7 @@ import com.beachape.aminam.domain.authz.models.PolicyDocument;
 import com.beachape.aminam.domain.authz.models.Statement;
 import com.beachape.aminam.domain.authz.services.PolicyValidator.InvalidPolicyException;
 import com.beachape.aminam.domain.orgs.models.MembershipId;
+import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
@@ -99,6 +101,35 @@ final class CelPolicyValidatorTest {
     assertThatExceptionOfType(InvalidPolicyException.class)
         .isThrownBy(() -> validator.validate(document("resource.name.matches('^(?!public-).*$')")))
         .satisfies(e -> assertThat(locations(e)).containsExactly("statements[0].condition"));
+  }
+
+  @Test
+  void rejectsARegexThatCompilesToTooLargeAProgram() {
+    for (var condition :
+        List.of(
+            "resource.name.matches('a{1000}b{1000}')",
+            "matches(resource.name, '((a{1000}){1000}){1000}')")) {
+      assertThatExceptionOfType(InvalidPolicyException.class)
+          .as(condition)
+          .isThrownBy(() -> validator.validate(document(condition)))
+          .satisfies(e -> assertThat(locations(e)).containsExactly("statements[0].condition"));
+    }
+  }
+
+  @Test
+  void acceptsARegexThatBoundsAWholeNameTwice() {
+    assertThatCode(() ->
+            validator.validate(
+                document("resource.name.matches('^[a-z0-9-]{1,255}_[a-z0-9-]{1,255}$')")))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void compilesACaseInsensitiveRegexOverEveryCharacter() {
+    // Folding some characters, such as U+1C80, used to loop forever on a recent JDK.
+    assertTimeoutPreemptively(
+        Duration.ofSeconds(10),
+        () -> validator.validate(document("resource.name.matches(r'(?i)[\\x{80}-\\x{10FFFF}]')")));
   }
 
   private static List<String> locations(InvalidPolicyException e) {

@@ -189,6 +189,21 @@ final class PolicyResourceTest {
   }
 
   @Test
+  void aConditionWithATooLargeRegexIsRejectedWith400() {
+    var org = TestHelpers.managedOrg();
+
+    TestHelpers.authed(org.token())
+        .contentType(ContentType.JSON)
+        .body(policy("p", "resource.name.matches('((a{1000}){1000}){1000}')"))
+        .when()
+        .post("/api/v1/orgs/" + org.id() + "/policies")
+        .then()
+        .statusCode(400)
+        .contentType(ContentType.JSON)
+        .body("errors[0].location", equalTo("statements[0].condition"));
+  }
+
+  @Test
   void anUnknownActionVerbIsRejectedWith400() {
     var org = TestHelpers.managedOrg();
     // Raw map to avoid validation of the verb enum in the request body.
