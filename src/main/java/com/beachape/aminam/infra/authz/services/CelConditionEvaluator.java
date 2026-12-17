@@ -1,6 +1,7 @@
 package com.beachape.aminam.infra.authz.services;
 
 import com.beachape.aminam.domain.authz.models.ConditionAttributes;
+import com.beachape.aminam.domain.authz.models.ConditionOutcome;
 import com.beachape.aminam.domain.authz.models.EvaluationContext;
 import com.beachape.aminam.domain.authz.models.ResourceRef;
 import com.beachape.aminam.domain.authz.services.ConditionEvaluator;
@@ -15,8 +16,8 @@ import java.util.Map;
 /// Evaluates a statement's CEL condition against the gathered context. The `principal` and
 /// `resource` maps are built only from server-resolved facts, so a request can never influence a
 /// condition. Absent attributes (org-less session, a create, a non-database resource) are left out
-/// of the map, so referencing them makes the condition false. Any compile or evaluation failure
-/// fails closed (false), which also covers a stored condition that no longer type-checks.
+/// of the map, so referencing them means the condition does not hold. A stored condition that no
+/// longer compiles or plans is INVALID, which the engine fails closed by effect.
 @ApplicationScoped
 class CelConditionEvaluator implements ConditionEvaluator {
 
@@ -24,13 +25,19 @@ class CelConditionEvaluator implements ConditionEvaluator {
   private final CelRuntime runtime = CelPolicyEnvironment.runtime();
 
   @Override
-  public boolean satisfied(String condition, EvaluationContext ctx) {
+  public ConditionOutcome evaluate(String condition, EvaluationContext ctx) {
+    CelRuntime.Program program;
     try {
-      var ast = compiler.compile(condition).getAst();
-      var result = runtime.createProgram(ast).eval(activation(ctx));
-      return result instanceof Boolean allowed && allowed;
+      program = runtime.createProgram(compiler.compile(condition).getAst());
     } catch (CelValidationException | CelEvaluationException e) {
-      return false;
+      return ConditionOutcome.INVALID;
+    }
+    try {
+      return program.eval(activation(ctx)) instanceof Boolean holds && holds
+          ? ConditionOutcome.HOLDS
+          : ConditionOutcome.DOES_NOT_HOLD;
+    } catch (CelEvaluationException e) {
+      return ConditionOutcome.DOES_NOT_HOLD;
     }
   }
 

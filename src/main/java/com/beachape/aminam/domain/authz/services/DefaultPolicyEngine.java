@@ -21,6 +21,9 @@ import java.util.Objects;
 ///    - INTERNAL (active org == resource's owning org): identity OR resource permit?
 ///    - CROSS_ORG: identity AND resource permit both required (bilateral consent).
 /// 3. No matching permit -> Deny (fail-closed).
+///
+/// A statement whose condition is invalid fails closed by effect: a DENY matches, an ALLOW does
+/// not.
 @ApplicationScoped
 public class DefaultPolicyEngine implements PolicyEngine {
 
@@ -91,6 +94,13 @@ public class DefaultPolicyEngine implements PolicyEngine {
       }
     }
     var condition = statement.condition();
-    return condition == null || conditions.satisfied(condition, ctx);
+    if (condition == null) {
+      return true;
+    }
+    return switch (conditions.evaluate(condition, ctx)) {
+      case HOLDS -> true;
+      case DOES_NOT_HOLD -> false;
+      case INVALID -> statement.effect() == Effect.DENY;
+    };
   }
 }

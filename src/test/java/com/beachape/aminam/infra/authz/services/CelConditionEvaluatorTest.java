@@ -9,6 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.beachape.aminam.domain.authc.models.UserId;
 import com.beachape.aminam.domain.authz.models.Action;
 import com.beachape.aminam.domain.authz.models.AuthzPrincipal;
+import com.beachape.aminam.domain.authz.models.ConditionOutcome;
 import com.beachape.aminam.domain.authz.models.EvaluationContext;
 import com.beachape.aminam.domain.authz.models.ResourceFacts;
 import com.beachape.aminam.domain.authz.models.ResourceRef;
@@ -32,47 +33,45 @@ final class CelConditionEvaluatorTest {
 
   @Test
   void startsWithIsTrueWhenItMatches() {
-    assertThat(evaluator.satisfied("resource.name.startsWith('report-')", db("report-sales")))
-        .isTrue();
+    assertThat(holds("resource.name.startsWith('report-')", db("report-sales"))).isTrue();
   }
 
   @Test
   void startsWithIsFalseWhenItDoesNotMatch() {
-    assertThat(evaluator.satisfied("resource.name.startsWith('report-')", db("ledger"))).isFalse();
+    assertThat(holds("resource.name.startsWith('report-')", db("ledger"))).isFalse();
   }
 
   @Test
   void endsWithContainsAndSizeReadResourceName() {
-    assertThat(evaluator.satisfied("resource.name.endsWith('-prod')", db("db-prod"))).isTrue();
-    assertThat(evaluator.satisfied("resource.name.contains('mid')", db("a-mid-b"))).isTrue();
-    assertThat(evaluator.satisfied("size(resource.name) <= 4", db("abcd"))).isTrue();
-    assertThat(evaluator.satisfied("size(resource.name) <= 4", db("abcde"))).isFalse();
+    assertThat(holds("resource.name.endsWith('-prod')", db("db-prod"))).isTrue();
+    assertThat(holds("resource.name.contains('mid')", db("a-mid-b"))).isTrue();
+    assertThat(holds("size(resource.name) <= 4", db("abcd"))).isTrue();
+    assertThat(holds("size(resource.name) <= 4", db("abcde"))).isFalse();
   }
 
   @Test
   void matchesAppliesARegex() {
-    assertThat(evaluator.satisfied("resource.name.matches('^[a-z0-9-]+$')", db("ok-1"))).isTrue();
-    assertThat(evaluator.satisfied("resource.name.matches('^[a-z0-9-]+$')", db("No Good")))
-        .isFalse();
+    assertThat(holds("resource.name.matches('^[a-z0-9-]+$')", db("ok-1"))).isTrue();
+    assertThat(holds("resource.name.matches('^[a-z0-9-]+$')", db("No Good"))).isFalse();
   }
 
   // --- server-resolved ids ---
 
   @Test
   void readsResourceTypeAndOrgId() {
-    assertThat(evaluator.satisfied("resource.type == 'DATABASE'", db("x"))).isTrue();
-    assertThat(evaluator.satisfied("resource.org_id == '" + ORG.value() + "'", db("x"))).isTrue();
+    assertThat(holds("resource.type == 'DATABASE'", db("x"))).isTrue();
+    assertThat(holds("resource.org_id == '" + ORG.value() + "'", db("x"))).isTrue();
   }
 
   @Test
   void readsResourceId() {
-    assertThat(evaluator.satisfied("resource.id == '" + DB + "'", db("x"))).isTrue();
+    assertThat(holds("resource.id == '" + DB + "'", db("x"))).isTrue();
   }
 
   @Test
   void readsPrincipalIdAndActiveOrg() {
-    assertThat(evaluator.satisfied("principal.id == '" + USER.value() + "'", db("x"))).isTrue();
-    assertThat(evaluator.satisfied("resource.org_id == principal.active_org", db("x"))).isTrue();
+    assertThat(holds("principal.id == '" + USER.value() + "'", db("x"))).isTrue();
+    assertThat(holds("resource.org_id == principal.active_org", db("x"))).isTrue();
   }
 
   @Test
@@ -86,22 +85,19 @@ final class CelConditionEvaluatorTest {
             new ResourceFacts(ORG, Map.of("name", "x")),
             List.of(),
             List.of());
-    assertThat(evaluator.satisfied("principal.membership_id == '" + membership.value() + "'", ctx))
-        .isTrue();
+    assertThat(holds("principal.membership_id == '" + membership.value() + "'", ctx)).isTrue();
   }
 
   // --- resource.created_by (ownership) ---
 
   @Test
   void ownershipHoldsForTheCreator() {
-    assertThat(evaluator.satisfied("resource.created_by == principal.id", ownedBy(USER))).isTrue();
+    assertThat(holds("resource.created_by == principal.id", ownedBy(USER))).isTrue();
   }
 
   @Test
   void ownershipDoesNotHoldForAnotherUser() {
-    assertThat(
-            evaluator.satisfied(
-                "resource.created_by == principal.id", ownedBy(new UserId(randomUUID()))))
+    assertThat(holds("resource.created_by == principal.id", ownedBy(new UserId(randomUUID()))))
         .isFalse();
   }
 
@@ -118,20 +114,18 @@ final class CelConditionEvaluatorTest {
             new ResourceFacts(ORG, Map.of()),
             List.of(),
             List.of());
-    assertThat(evaluator.satisfied("resource.created_by == principal.id", ctx)).isFalse();
+    assertThat(holds("resource.created_by == principal.id", ctx)).isFalse();
   }
 
   // --- operator families ---
 
   @Test
   void logicalAndComparisonOperators() {
-    assertThat(evaluator.satisfied("resource.type == 'DATABASE' && resource.name != 'x'", db("y")))
-        .isTrue();
-    assertThat(evaluator.satisfied("resource.name == 'a' || resource.name == 'b'", db("b")))
-        .isTrue();
-    assertThat(evaluator.satisfied("!(resource.name == 'a')", db("b"))).isTrue();
-    assertThat(evaluator.satisfied("resource.name in ['a', 'b']", db("b"))).isTrue();
-    assertThat(evaluator.satisfied("resource.name == 'a' ? true : false", db("a"))).isTrue();
+    assertThat(holds("resource.type == 'DATABASE' && resource.name != 'x'", db("y"))).isTrue();
+    assertThat(holds("resource.name == 'a' || resource.name == 'b'", db("b"))).isTrue();
+    assertThat(holds("!(resource.name == 'a')", db("b"))).isTrue();
+    assertThat(holds("resource.name in ['a', 'b']", db("b"))).isTrue();
+    assertThat(holds("resource.name == 'a' ? true : false", db("a"))).isTrue();
   }
 
   // --- fail-closed cases ---
@@ -146,7 +140,7 @@ final class CelConditionEvaluatorTest {
             new ResourceFacts(ORG, Map.of("name", "x")),
             List.of(),
             List.of());
-    assertThat(evaluator.satisfied("resource.org_id == principal.active_org", ctx)).isFalse();
+    assertThat(holds("resource.org_id == principal.active_org", ctx)).isFalse();
   }
 
   @Test
@@ -160,7 +154,7 @@ final class CelConditionEvaluatorTest {
             new ResourceFacts(ORG, Map.of()),
             List.of(),
             List.of());
-    assertThat(evaluator.satisfied("resource.id == '" + DB + "'", ctx)).isFalse();
+    assertThat(holds("resource.id == '" + DB + "'", ctx)).isFalse();
   }
 
   @Test
@@ -175,23 +169,49 @@ final class CelConditionEvaluatorTest {
             new ResourceFacts(ORG, Map.of("org_id", "spoofed", "name", "x")),
             List.of(),
             List.of());
-    assertThat(evaluator.satisfied("resource.org_id == '" + ORG.value() + "'", ctx)).isTrue();
-    assertThat(evaluator.satisfied("resource.org_id == 'spoofed'", ctx)).isFalse();
+    assertThat(holds("resource.org_id == '" + ORG.value() + "'", ctx)).isTrue();
+    assertThat(holds("resource.org_id == 'spoofed'", ctx)).isFalse();
   }
 
   @Test
   void aMissingAttributeFailsClosed() {
-    assertThat(evaluator.satisfied("resource.absent == 'x'", db("x"))).isFalse();
+    assertThat(holds("resource.absent == 'x'", db("x"))).isFalse();
   }
 
   @Test
   void aMalformedConditionFailsClosed() {
-    assertThat(evaluator.satisfied("resource.name ==", db("x"))).isFalse();
+    assertThat(holds("resource.name ==", db("x"))).isFalse();
   }
 
   @Test
   void aNonBooleanConditionFailsClosed() {
-    assertThat(evaluator.satisfied("resource.name", db("x"))).isFalse();
+    assertThat(holds("resource.name", db("x"))).isFalse();
+  }
+
+  // --- conditions that cannot be evaluated at all ---
+
+  @Test
+  void anUnusableConditionIsInvalidWhateverTheRequest() {
+    for (var condition :
+        List.of(
+            "resource.name ==",
+            "resource.name",
+            "resource.name.matches('[')",
+            "resource.name.startsWith('x') || resource.name.matches('^(?!public-).*$')")) {
+      assertThat(evaluator.evaluate(condition, db("x")))
+          .as(condition)
+          .isEqualTo(ConditionOutcome.INVALID);
+    }
+  }
+
+  @Test
+  void aMissingAttributeDoesNotHoldRatherThanBeingInvalid() {
+    assertThat(evaluator.evaluate("resource.absent == 'x'", db("x")))
+        .isEqualTo(ConditionOutcome.DOES_NOT_HOLD);
+  }
+
+  private boolean holds(String condition, EvaluationContext ctx) {
+    return evaluator.evaluate(condition, ctx) == ConditionOutcome.HOLDS;
   }
 
   private static EvaluationContext ownedBy(UserId creator) {
