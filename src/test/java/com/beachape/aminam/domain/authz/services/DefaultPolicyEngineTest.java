@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.beachape.aminam.domain.authc.models.UserId;
 import com.beachape.aminam.domain.authz.models.Action;
 import com.beachape.aminam.domain.authz.models.AuthzPrincipal;
+import com.beachape.aminam.domain.authz.models.ConditionOutcome;
 import com.beachape.aminam.domain.authz.models.Effect;
 import com.beachape.aminam.domain.authz.models.EvaluationContext;
 import com.beachape.aminam.domain.authz.models.PolicyDocument;
@@ -164,14 +165,39 @@ final class DefaultPolicyEngineTest {
   void conditionFalseBlocksTheMatch() {
     var ctx =
         internal(ORG_A_REF, READ_ORG, List.of(doc(allowIf(READ_ORG, wildcard(ORG)))), List.of());
-    assertThat(engine((condition, c) -> false).decide(ctx).allowed()).isFalse();
+    assertThat(engine((condition, c) -> ConditionOutcome.DOES_NOT_HOLD).decide(ctx).allowed())
+        .isFalse();
   }
 
   @Test
   void conditionTrueAllowsTheMatch() {
     var ctx =
         internal(ORG_A_REF, READ_ORG, List.of(doc(allowIf(READ_ORG, wildcard(ORG)))), List.of());
-    assertThat(engine((condition, c) -> true).decide(ctx).allowed()).isTrue();
+    assertThat(engine((condition, c) -> ConditionOutcome.HOLDS).decide(ctx).allowed()).isTrue();
+  }
+
+  @Test
+  void anInvalidConditionOnADenyStillDenies() {
+    var ctx =
+        internal(
+            DB_REF,
+            UPDATE_DB,
+            List.of(
+                doc(allow(UPDATE_DB, wildcard(DATABASE)), denyIf(UPDATE_DB, wildcard(DATABASE)))),
+            List.of());
+
+    assertThat(engine((condition, c) -> ConditionOutcome.INVALID).decide(ctx).allowed()).isFalse();
+    assertThat(engine((condition, c) -> ConditionOutcome.DOES_NOT_HOLD).decide(ctx).allowed())
+        .isTrue();
+  }
+
+  @Test
+  void anInvalidConditionOnAnAllowDoesNotGrant() {
+    var ctx =
+        internal(
+            DB_REF, UPDATE_DB, List.of(doc(allowIf(UPDATE_DB, wildcard(DATABASE)))), List.of());
+
+    assertThat(engine((condition, c) -> ConditionOutcome.INVALID).decide(ctx).allowed()).isFalse();
   }
 
   private static DefaultPolicyEngine engine(ConditionEvaluator conditions) {
@@ -225,6 +251,11 @@ final class DefaultPolicyEngineTest {
   private static Statement allowPrincipals(
       Action action, ResourcePattern resource, Set<MembershipId> principals) {
     return statement(Effect.ALLOW, principals, action, resource, null);
+  }
+
+  private static Statement denyIf(Action action, ResourcePattern resource) {
+    return statement(
+        Effect.DENY, Set.of(), action, resource, "resource.org_id == principal.active_org");
   }
 
   private static Statement allowIf(Action action, ResourcePattern resource) {

@@ -8,7 +8,7 @@ import dev.cel.compiler.CelCompilerFactory;
 import dev.cel.runtime.CelRuntime;
 import dev.cel.runtime.CelRuntimeFactory;
 
-/// The single declared CEL environment shared by the validator (compile/type-check) and the
+/// The single declared CEL environment shared by the validator (compile/type-check/plan) and the
 /// evaluator (run). `principal` and `resource` are open string maps, so a fact source can add
 /// `resource.*` keys without a schema change; an unknown key is a runtime miss -> false. The two
 /// roots are declared so a condition referencing them type-checks (an undeclared root like

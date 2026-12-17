@@ -528,8 +528,8 @@ show 403 "PUT  /api/v1/databases/\$LEDGER        as bob" '"message=\"" + .messag
 
 narrate \
   "" \
-  "A CEL error evaluates to false rather than throwing, so a broken condition" \
-  "grants nothing instead of granting everything."
+  "A CEL error is never an exception, so a broken condition on an ALLOW grants" \
+  "nothing instead of granting everything."
 
 reproduce \
   "# the report-editors policy - the CEL condition and the DENY - is in \$REPORT_EDITORS_BODY:" \

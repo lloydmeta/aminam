@@ -93,6 +93,14 @@ final class CelPolicyValidatorTest {
         .satisfies(e -> assertThat(locations(e)).contains("statements[0].condition"));
   }
 
+  @Test
+  void rejectsAConditionWithAnUnsupportedRegex() {
+    // Type-checks (it is a string), but RE2 has no lookahead, so it could never be evaluated.
+    assertThatExceptionOfType(InvalidPolicyException.class)
+        .isThrownBy(() -> validator.validate(document("resource.name.matches('^(?!public-).*$')")))
+        .satisfies(e -> assertThat(locations(e)).containsExactly("statements[0].condition"));
+  }
+
   private static List<String> locations(InvalidPolicyException e) {
     return e.failures().stream().map(InvalidPolicyException.Failure::location).toList();
   }

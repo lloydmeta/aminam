@@ -2,16 +2,23 @@ package com.beachape.aminam.infra.authz.services;
 
 import com.beachape.aminam.domain.authz.models.PolicyDocument;
 import com.beachape.aminam.domain.authz.services.PolicyValidator;
+import dev.cel.common.CelValidationException;
 import dev.cel.compiler.CelCompiler;
+import dev.cel.runtime.CelEvaluationException;
+import dev.cel.runtime.CelRuntime;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.ArrayList;
+import org.jspecify.annotations.Nullable;
 
-/// CEL-backed PolicyValidator: structural checks plus compiling and type-checking each statement's
-/// condition against the declared environment. Failures accumulate so one request reports them all.
+/// CEL-backed PolicyValidator: structural checks plus compiling, type-checking and planning each
+/// statement's condition against the declared environment. Planning catches what type-checking
+/// cannot, such as a regex RE2 does not support. Failures accumulate so one request reports them
+/// all.
 @ApplicationScoped
 class CelPolicyValidator implements PolicyValidator {
 
   private final CelCompiler compiler = CelPolicyEnvironment.compiler();
+  private final CelRuntime runtime = CelPolicyEnvironment.runtime();
 
   @Override
   public void validate(PolicyDocument document) throws InvalidPolicyException {
@@ -31,15 +38,27 @@ class CelPolicyValidator implements PolicyValidator {
       }
       var condition = statement.condition();
       if (condition != null) {
-        var result = compiler.compile(condition);
-        if (result.hasError()) {
-          failures.add(
-              new InvalidPolicyException.Failure(at + ".condition", result.getErrorString()));
+        var problem = problemWith(condition);
+        if (problem != null) {
+          failures.add(new InvalidPolicyException.Failure(at + ".condition", problem));
         }
       }
     }
     if (!failures.isEmpty()) {
       throw new InvalidPolicyException(failures);
+    }
+  }
+
+  private @Nullable String problemWith(String condition) {
+    var compiled = compiler.compile(condition);
+    if (compiled.hasError()) {
+      return compiled.getErrorString();
+    }
+    try {
+      var _ = runtime.createProgram(compiled.getAst());
+      return null;
+    } catch (CelValidationException | CelEvaluationException e) {
+      return "cannot be evaluated: " + e.getMessage();
     }
   }
 }
