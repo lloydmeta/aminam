@@ -52,11 +52,10 @@ class HibernatePolicyAttachmentRepository implements PolicyAttachmentRepository 
                     point -> point.type().name(),
                     mapping(AttachmentPoint::id, toUnmodifiableSet())));
     var result = new ArrayList<PolicyAttachment>();
-    idsByType.forEach(
-        (type, ids) ->
-            panache.findByPointIds(type, ids).stream()
-                .map(PolicyAttachmentEntity.Mapper::toDomain)
-                .forEach(result::add));
+    idsByType.forEach((type, ids) ->
+        panache.findByPointIds(type, ids).stream()
+            .map(PolicyAttachmentEntity.Mapper::toDomain)
+            .forEach(result::add));
     return result;
   }
 

@@ -49,10 +49,8 @@ final class CelPolicyValidatorTest {
 
     assertThatExceptionOfType(InvalidPolicyException.class)
         .isThrownBy(() -> validator.validate(document))
-        .satisfies(
-            e ->
-                assertThat(locations(e))
-                    .contains("statements[0].actions", "statements[0].resources"));
+        .satisfies(e ->
+            assertThat(locations(e)).contains("statements[0].actions", "statements[0].resources"));
   }
 
   @Test

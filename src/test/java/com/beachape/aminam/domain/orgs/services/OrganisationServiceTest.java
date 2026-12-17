@@ -206,11 +206,10 @@ final class OrganisationServiceTest {
 
     assertThatExceptionOfType(InvalidPoliciesException.class)
         .isThrownBy(() -> service.addMember(actor(), ORG_ID, "lloyd", List.of(bad)))
-        .satisfies(
-            ex ->
-                assertThat(ex.failures())
-                    .extracting(f -> f.policyId().asText())
-                    .containsExactly("system:nope"));
+        .satisfies(ex ->
+            assertThat(ex.failures())
+                .extracting(f -> f.policyId().asText())
+                .containsExactly("system:nope"));
   }
 
   @Test

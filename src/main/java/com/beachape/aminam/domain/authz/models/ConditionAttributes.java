@@ -5,10 +5,12 @@ public final class ConditionAttributes {
 
   /// Root objects (must be declared so a condition referencing them type-checks).
   public static final String PRINCIPAL = "principal";
+
   public static final String RESOURCE = "resource";
 
   /// Inner attribute keys (under one of the roots).
   public static final String ID = "id";
+
   public static final String ACTIVE_ORG = "active_org";
   public static final String MEMBERSHIP_ID = "membership_id";
   public static final String TYPE = "type";

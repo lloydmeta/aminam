@@ -123,8 +123,8 @@ public class OrganisationService {
     return organisations.listByMember(principal);
   }
 
-  /// An org the principal may read in their active session, or throws if it is not visible. A
-  /// READ deny and a missing org are both 404, so existence is never leaked.
+  /// An org the principal may read in their active session, or throws if it is not visible. A READ
+  /// deny and a missing org are both 404, so existence is never leaked.
   public Organisation get(AuthenticatedUser principal, OrgId id) throws NotFoundException {
     requireOrgVisible(principal, id);
     // Re-read guards a concurrent delete between the gather and here.
@@ -243,9 +243,8 @@ public class OrganisationService {
     return members;
   }
 
-  /// Removes another member and their attachments.
-  /// READ-first: a caller who cannot read the membership gets 404 (no roster leak),
-  /// and 403 only when read is allowed but delete is not.
+  /// Removes another member and their attachments. READ-first: a caller who cannot read the
+  /// membership gets 404 (no roster leak), and 403 only when read is allowed but delete is not.
   @Transactional(rollbackOn = DomainException.class)
   public void removeMember(AuthenticatedUser actor, OrgId orgId, String username)
       throws NotAuthorisedException, NotFoundException {
