@@ -27,6 +27,6 @@ final class CelPolicyEnvironment {
   }
 
   static CelRuntime runtime() {
-    return CelRuntimeFactory.standardCelRuntimeBuilder().build();
+    return CelRuntimeFactory.plannerRuntimeBuilder().build();
   }
 }
