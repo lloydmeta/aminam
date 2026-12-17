@@ -22,7 +22,7 @@ public final class ConditionAttributes {
   public static final String CONDITION_DESCRIPTION =
       "Optional boolean CEL expression over the server-resolved `principal` and `resource` objects;"
           + " the statement matches only when it is true, except that a stored DENY whose condition"
-          + " is no longer valid always matches. Deterministic builtins only (no time functions)."
+          + " is no longer valid matches as if it had none. Deterministic builtins only (no time functions)."
           + " Currently populated attributes: "
           + PRINCIPAL
           + "."

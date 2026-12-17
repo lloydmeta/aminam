@@ -4,8 +4,8 @@ import com.beachape.aminam.domain.authz.models.PolicyDocument;
 import com.beachape.aminam.domain.errors.DomainException;
 import java.util.List;
 
-/// Validates a custom policy document before it is stored: structural checks and CEL condition
-/// compilation. The CEL implementation lives in infra.
+/// Validates a custom policy document before it is stored: structural checks, and that each CEL
+/// condition compiles and can be evaluated. The CEL implementation lives in infra.
 public interface PolicyValidator {
 
   void validate(PolicyDocument document) throws InvalidPolicyException;
