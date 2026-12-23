@@ -2,7 +2,7 @@ import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
     java
-    id("io.quarkus") version "4.0.2" // Inlined for Dependabot version management
+    id("io.quarkus") version "4.0.2.1" // Inlined for Dependabot version management
     id("com.diffplug.spotless") version "8.12.0"
     id("net.ltgt.errorprone") version "5.2.0"
 }
