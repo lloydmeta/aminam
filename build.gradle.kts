@@ -49,7 +49,7 @@ dependencies {
     implementation("io.quarkus:quarkus-smallrye-openapi")
     implementation("io.smallrye:smallrye-jwt")
     implementation("com.password4j:password4j:1.8.4")
-    implementation("dev.cel:cel:0.15.0")
+    implementation("dev.cel:cel:0.16.0")
     implementation("org.jspecify:jspecify:1.0.1")
     constraints {
         implementation("com.google.re2j:re2j:1.9") {
