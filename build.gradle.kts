@@ -20,7 +20,7 @@ java {
     }
 }
 
-val errorProneVersion = "2.53.0"
+val errorProneVersion = "2.54.0"
 val errorProneSupportVersion = "0.32.0"
 val nullAwayVersion = "0.14.4"
 
