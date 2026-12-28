@@ -29,7 +29,7 @@ configurations.all {
         // dev.cel 0.15.0 is built against protobuf-java 4.36.2; the Quarkus BOM forces an older one,
         // which trips protobuf's gencode/runtime version check. The newer runtime is backwards
         // compatible with the BOM's gencode, so force it.
-        force("com.google.protobuf:protobuf-java:4.37.0")
+        force("com.google.protobuf:protobuf-java:4.37.1")
     }
 }
 
